@@ -39,7 +39,7 @@ export const mixers = [
   { id: "mr18", name: "Midas MR18", editor: "M AIR Edit", format: xAir },
   { id: "ui24r", name: "Soundcraft Ui24R", editor: "the Ui24R web interface", format: ui24r },
   { id: "wing", name: "Behringer WING", editor: "WING Edit", format: wing },
-];
+] as const;
 
 export function matchesMixerFile(filename: string, extension: MixerFormat["extension"]) {
   if (extension === ".snap") return /\.(?:snap|snapshot(?:\.\d+)?)$/i.test(filename);

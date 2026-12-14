@@ -1,4 +1,5 @@
 import { ChevronRight, Search } from "lucide-react";
+import { trackRiderEvent } from "./analytics";
 import { useState } from "react";
 import { instrumentGroups, instruments, library } from "./library";
 import { useEditor } from "./store";
@@ -27,7 +28,10 @@ export default function InstrumentLibrary() {
         if (!entries.length) return null;
         return <details key={group} open={searching || group === "Drums & Percussion"}>
           <summary><ChevronRight size={14} aria-hidden="true" />{group}</summary>
-          {entries.map((id) => <button key={id} className="instrument" onClick={() => add(id)}>
+          {entries.map((id) => <button key={id} className="instrument" onClick={() => {
+            add(id);
+            trackRiderEvent("Stage item added", { instrument: id });
+          }}>
             <span className="symbol"><svg viewBox="0 0 64 64" aria-hidden="true">
               {library[id].paths.map((path) => <path key={path} d={path} />)}
             </svg></span>

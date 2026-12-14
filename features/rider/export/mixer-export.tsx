@@ -1,5 +1,6 @@
 import { Download } from "lucide-react";
 import { useState } from "react";
+import { trackRiderEvent } from "../analytics";
 import type { Rider } from "../model";
 import { matchesMixerFile, mixers } from "./mixer-formats";
 import { sceneLabels } from "./scene-labels";
@@ -27,14 +28,17 @@ export default function MixerExport({ rider }: { rider: Rider }) {
 
   async function download() {
     if (cannotDownload) return;
+    trackRiderEvent("Mixer export", { step: "requested", mixer: mixer.id });
+    let failureStep: "base_file_failed" | "format_failed" | "failed" = "base_file_failed";
     setBusy(true);
     setError("");
     setDownloaded(false);
     try {
-      const scene = fromExisting && file
-        ? format.update(await readBaseScene(file, format.extension), rider.inputs)
-        : format.create?.(rider.inputs);
+      const template = fromExisting && file ? await readBaseScene(file, format.extension) : undefined;
+      failureStep = "format_failed";
+      const scene = template === undefined ? format.create?.(rider.inputs) : format.update(template, rider.inputs);
       if (!scene) throw new Error("Choose a base mixer file.");
+      failureStep = "failed";
       const blob = new Blob([scene], { type: "application/octet-stream" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -46,7 +50,9 @@ export default function MixerExport({ rider }: { rider: Rider }) {
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setDownloaded(true);
+      trackRiderEvent("Mixer export", { step: "download_started", mixer: mixer.id });
     } catch (failure) {
+      trackRiderEvent("Mixer export", { step: failureStep, mixer: mixer.id });
       setError(failure instanceof TypeError ? "The base scene could not be read as UTF-8." :
         failure instanceof Error ? failure.message : "The scene could not be exported.");
     } finally {

@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { ArrowUpRight, Check, Download, Grid2X2, Redo2, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { trackRiderEvent } from "./analytics";
 import BacklineEditor from "./backline-editor";
 import PdfExportButton from "./export/pdf-export-button";
 import MixerExport from "./export/mixer-export";
@@ -28,6 +29,12 @@ export default function Editor() {
   const [height, setHeight] = useState(220);
   const item = selected.length === 1 ? rider.items.find(({ id }) => id === selected[0]) : undefined;
   const inputCount = item ? rider.inputs.filter((input) => input.stageItemId === item.id).length : 0;
+
+  function openView(next: typeof view, entry: "navigation" | "stage_preview" | "export" = "navigation") {
+    if (next === view) return;
+    setView(next);
+    trackRiderEvent("Editor view", { view: next, entry });
+  }
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -67,9 +74,12 @@ export default function Editor() {
           <button title="Undo" aria-label="Undo" disabled={!editor.past.length} onClick={() => travel("undo")}><Undo2 /></button>
           <button title="Redo" aria-label="Redo" disabled={!editor.future.length} onClick={() => travel("redo")}><Redo2 /></button>
           <button type="button" ref={exportButton} className="export mobile-export-toggle"
-            aria-haspopup="dialog" onClick={() => exportPicker.current?.showModal()}><Download /> Export</button>
+            aria-haspopup="dialog" onClick={() => {
+              exportPicker.current?.showModal();
+              trackRiderEvent("Mobile export menu opened", undefined);
+            }}><Download /> Export</button>
           <button className="export desktop-export" aria-pressed={view === "mixer"}
-            onClick={() => setView("mixer")}><Download /> Export mixer scene</button>
+            onClick={() => openView("mixer", "export")}><Download /> Export mixer scene</button>
           <PdfExportButton rider={rider} grid={editor.grid} triggerRef={pdfTrigger} onClose={() => {
             if (exportButton.current?.getClientRects().length) exportButton.current.focus();
           }} />
@@ -82,7 +92,7 @@ export default function Editor() {
               }}>Rider PDF</button>
               <button type="button" onClick={() => {
                 exportPicker.current?.close();
-                setView("mixer");
+                openView("mixer", "export");
               }}>Mixer scene</button>
               <button type="button" onClick={() => exportPicker.current?.close()}>Cancel</button>
             </div>
@@ -91,9 +101,9 @@ export default function Editor() {
       </header>
 
       <nav className="channel-tabs view-tabs" aria-label="Rider views">
-        <button aria-pressed={view === "backline"} onClick={() => setView("backline")}>Backline</button>
-        <button aria-pressed={view === "stage"} onClick={() => setView("stage")}>Stage plot</button>
-        <button ref={channelsButton} aria-pressed={view === "channels"} onClick={() => setView("channels")}>Channels</button>
+        <button aria-pressed={view === "backline"} onClick={() => openView("backline")}>Backline</button>
+        <button aria-pressed={view === "stage"} onClick={() => openView("stage")}>Stage plot</button>
+        <button ref={channelsButton} aria-pressed={view === "channels"} onClick={() => openView("channels")}>Channels</button>
       </nav>
 
       {view === "backline" ? <BacklineEditor /> : view === "mixer" ? <MixerExport rider={rider} /> : view === "channels" ? <>
@@ -191,7 +201,7 @@ export default function Editor() {
           <button aria-pressed={tab === "inputs"} onClick={() => setTab("inputs")}>Input list <span>{rider.inputs.length}</span></button>
           <button aria-pressed={tab === "outputs"} onClick={() => setTab("outputs")}>Output list <span>{rider.outputs.length}</span></button>
           <button className="edit-channels" onClick={() => {
-            setView("channels");
+            openView("channels", "stage_preview");
             channelsButton.current?.focus();
           }}>
             {tab === "inputs" ? "Edit input list" : "Edit output list"} <ArrowUpRight size={14} aria-hidden="true" />

@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, Download, GripVertical } from "lucide-react";
 import { useId, useRef, useState, type Ref } from "react";
+import { trackRiderEvent } from "../analytics";
 import type { Rider } from "../model";
 import { useRowDrag } from "../use-row-drag";
 import { pdfSections } from "./pdf-sections";
@@ -28,6 +29,7 @@ export default function PdfExportButton({ rider, grid, triggerRef, onClose }: { 
 
   async function download() {
     if (busy || !selected.length) return;
+    trackRiderEvent("PDF export", { step: "requested", sections: selected.length });
     setBusy(true);
     setFailed(false);
     try {
@@ -42,9 +44,11 @@ export default function PdfExportButton({ rider, grid, triggerRef, onClose }: { 
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      trackRiderEvent("PDF export", { step: "download_started", sections: selected.length });
       dialog.current?.close();
     } catch {
       setFailed(true);
+      trackRiderEvent("PDF export", { step: "failed", sections: selected.length });
     } finally {
       setBusy(false);
     }
@@ -54,9 +58,13 @@ export default function PdfExportButton({ rider, grid, triggerRef, onClose }: { 
     <button ref={triggerRef} className="export desktop-export" aria-haspopup="dialog" onClick={() => {
       setFailed(false);
       dialog.current?.showModal();
+      trackRiderEvent("PDF export", { step: "opened" });
     }}><Download /> Export PDF</button>
     <dialog ref={dialog} className="pdf-dialog" aria-labelledby={titleId} aria-describedby={helpId} onClose={onClose}
-      onCancel={(event) => { if (busy) event.preventDefault(); }}>
+      onCancel={(event) => {
+        if (busy) event.preventDefault();
+        else trackRiderEvent("PDF export", { step: "cancelled" });
+      }}>
       <header className="pdf-dialog-header">
         <h2 id={titleId}>Export PDF</h2>
         <p id={helpId}>Select the sections to include. Drag the handles or use the arrows to set their order.</p>
@@ -83,7 +91,10 @@ export default function PdfExportButton({ rider, grid, triggerRef, onClose }: { 
       <footer className="pdf-dialog-footer">
         <p role="status">{selected.length ? `${selected.length} of ${sections.length} sections selected` : "Select at least one section."}</p>
         <div className="actions">
-          <button type="button" disabled={busy} onClick={() => dialog.current?.close()}>Cancel</button>
+          <button type="button" disabled={busy} onClick={() => {
+            trackRiderEvent("PDF export", { step: "cancelled" });
+            dialog.current?.close();
+          }}>Cancel</button>
           <button type="button" className="pdf-download" disabled={busy || !selected.length} onClick={download}>
             <Download /> {busy ? "Preparing…" : "Download PDF"}
           </button>
