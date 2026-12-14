@@ -36,3 +36,43 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## i/o — Technical rider editor
+
+i/o is a desktop-first, responsive SaaS editor for artists, bands, audio
+engineers and production teams. The product goal is a professional technical
+rider in under five minutes. Write user-facing interface copy in English.
+
+### Architecture and conventions
+
+- Keep Next.js routes and metadata in `app/`. Load the Konva canvas from a Client
+  Component with SSR disabled.
+- Keep shared TypeScript entities in `features/rider/model.ts`, the catalog and
+  SVG path data in `library.ts`, Zustand state in `store.ts`, the canvas in
+  `stage-plot.tsx` and editor UI in `editor.tsx`. Give PDF rendering a separate
+  module when it is implemented.
+- Use metres for stage dimensions and coordinates. The origin is upstage left
+  as displayed on the plot. Rotation is in degrees.
+- Give stage items, channels and output mixes stable IDs. Derive displayed input
+  numbers from list order. Inputs may omit their stage-item association. Add
+  default inputs and remove linked inputs in the same store transaction as
+  the stage item. Generate new IDs when duplicating items or channels.
+- Store the rider and view preferences in versioned LocalStorage. Migrate
+  existing persisted data when the schema changes. Keep selection and undo
+  history session-local and record a drag as one undoable change.
+- Use Tailwind CSS and Lucide. Keep the interface compact, legible and mostly
+  monochromatic. Reuse the catalog's vector paths across the library, canvas
+  and eventual PDF. Run TypeScript and ESLint before handing off changes.
+- When a list supports reordering, include a drag handle and a keyboard-accessible
+  way to change the order.
+
+### Roadmap
+
+1. Editor shell, starter catalog, stage dimensions, visual grid, free placement, selection,
+   dragging, deletion, local persistence and linked input previews.
+2. Complete the catalog and stage transforms. Add editable and reorderable inputs,
+   standalone channels and output mix editing for wedges, IEM, sidefills and custom mixes.
+3. Add technical contacts, backline, notes and document metadata. Export a vector
+   stage plot and channel lists with React PDF.
+4. Later, add accounts, cloud storage, shared links, AI-assisted PDF import and
+   natural-language rider creation, and Stripe subscriptions.
