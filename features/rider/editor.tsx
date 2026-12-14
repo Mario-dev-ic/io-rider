@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { ArrowUpRight, Check, Download, Grid2X2, Redo2, Trash2, Undo2 } from "lucide-react";
+import { ArrowUpRight, Download, Grid2X2, Redo2, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { trackRiderEvent } from "./analytics";
 import BacklineEditor from "./backline-editor";
@@ -9,6 +9,7 @@ import PdfExportButton from "./export/pdf-export-button";
 import MixerExport from "./export/mixer-export";
 import InputEditor from "./input-editor";
 import InstrumentLibrary from "./instrument-library";
+import LocalRiders from "./local-riders";
 import { library } from "./library";
 import { outputTypes } from "./model";
 import OutputEditor from "./output-editor";
@@ -53,7 +54,7 @@ export default function Editor() {
   }, [remove, travel, view]);
 
   return (
-    <main className="editor">
+    <main className="editor" key={editor.activeRiderId}>
       <header className="top">
         <span className="brand" aria-label="i/o">i/o</span>
         <div className="identity">
@@ -70,7 +71,7 @@ export default function Editor() {
           }} />
         </div>
         <div className="actions">
-          <span className="saved"><Check size={14} /> Local draft</span>
+          <LocalRiders onSwitch={() => { setView("stage"); setTab("inputs"); }} />
           <button title="Undo" aria-label="Undo" disabled={!editor.past.length} onClick={() => travel("undo")}><Undo2 /></button>
           <button title="Redo" aria-label="Redo" disabled={!editor.future.length} onClick={() => travel("redo")}><Redo2 /></button>
           <button type="button" ref={exportButton} className="export mobile-export-toggle"

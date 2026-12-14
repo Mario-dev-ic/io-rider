@@ -27,8 +27,6 @@ button:focus-visible, input:focus-visible, .resize:focus-visible { outline: 2px 
 .actions button:hover:not(:disabled), .delete:hover { background: var(--surface); }
 .actions button[aria-pressed="true"] { color: var(--accent); background: #253348; border-color: #506986; }
 .actions svg, .delete svg { height: 15px; width: 15px; }
-.saved { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); margin-right: 10px; white-space: nowrap; }
-.saved svg { color: var(--accent); }
 .export { color: var(--accent); }
 .top .actions .mobile-export-toggle { display: none; }
 .workspace { display: grid; grid-template-columns: 220px minmax(0, 1fr) 230px; flex: 1; min-height: 375px; }
@@ -108,7 +106,7 @@ td:first-child { font-variant-numeric: tabular-nums; color: var(--muted); width:
   .editor { height: auto; }
   .top { flex-wrap: wrap; padding: 8px 12px; }
   .top > .actions { flex: 0 0 100%; }
-  .top .saved { margin-right: auto; }
+  .top .local-riders-trigger { margin-right: auto; min-height: 44px; }
   .top .actions .mobile-export-toggle { display: inline-flex; min-height: 44px; }
   .top .actions .desktop-export { display: none; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
@@ -257,3 +255,17 @@ td:first-child { font-variant-numeric: tabular-nums; color: var(--muted); width:
 
 .mobile-export-choices.actions { display: grid; gap: 8px; padding: 0 20px 20px; }
 .mobile-export-choices button { min-height: 44px; }
+
+
+.local-riders-list { display: grid; gap: 6px; padding: 0 20px 16px; }
+.local-rider-entry {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 46px; width: 100%; padding: 8px 10px; text-align: left;
+  border: 1px solid var(--line); border-radius: 6px;
+}
+.local-rider-entry[aria-current="true"] { border-color: #506986; background: #253348; }
+button.local-rider-entry:hover { background: var(--surface); }
+.local-rider-entry span { min-width: 0; overflow-wrap: anywhere; }
+.local-rider-entry span small { display: block; }
+.local-rider-entry small { color: var(--muted); font-size: 11px; }
+.local-riders-dialog .pdf-dialog-footer { justify-content: flex-end; }

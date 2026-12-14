@@ -46,8 +46,19 @@ const initial: Rider = {
   items, inputs: items.flatMap(channelsFor), outputs: [],
 };
 
+interface SavedRider {
+  id: string;
+  rider: Rider;
+}
+
+const initialRiderId = "first-rider";
+
 interface EditorState {
   rider: Rider;
+  activeRiderId: string;
+  savedRiders: SavedRider[];
+  createRider: () => void;
+  openRider: (id: string) => void;
   selected: string[];
   past: Rider[];
   future: Rider[];
@@ -79,8 +90,29 @@ export const useEditor = create<EditorState>()(persist((set, get) => {
     set(({ rider: previous, past }) => ({ rider, selected, past: [...past.slice(-49), previous], future: [] }));
   }
 
+  function switchRider(next: SavedRider) {
+    const { rider, activeRiderId, savedRiders } = get();
+    set({
+      rider: next.rider, activeRiderId: next.id,
+      savedRiders: [{ id: activeRiderId, rider }, ...savedRiders.filter(({ id }) => id !== next.id)],
+      selected: [], past: [], future: [],
+    });
+  }
+
   return {
     rider: initial, selected: [], past: [], future: [], grid: true,
+    activeRiderId: initialRiderId, savedRiders: [],
+    createRider: () => switchRider({
+      id: crypto.randomUUID(),
+      rider: {
+        artist: "Untitled artist", project: "Untitled rider", stage: { width: 8, depth: 6 },
+        items: [], inputs: [], outputs: [],
+      },
+    }),
+    openRider: (id) => {
+      const next = get().savedRiders.find((entry) => entry.id === id);
+      if (next) switchRider(next);
+    },
     toggleGrid: () => set(({ grid }) => ({ grid: !grid })),
     select: (id, extend) => set(({ selected }) => ({
       selected: !id ? [] : !extend ? [id] : selected.includes(id)
@@ -237,4 +269,14 @@ export const useEditor = create<EditorState>()(persist((set, get) => {
       };
     }),
   };
-}, { name: "io-rider", version: 1, partialize: ({ rider, grid }) => ({ rider, grid }) }));
+}, {
+  name: "io-rider",
+  version: 2,
+  partialize: ({ rider, grid, activeRiderId, savedRiders }) => ({ rider, grid, activeRiderId, savedRiders }),
+  migrate: (stored, version) => {
+    const persisted = stored as Pick<EditorState, "rider" | "grid" | "activeRiderId" | "savedRiders">;
+    return version === 1
+      ? { rider: persisted.rider, grid: persisted.grid, activeRiderId: initialRiderId, savedRiders: [] }
+      : persisted;
+  },
+}));
