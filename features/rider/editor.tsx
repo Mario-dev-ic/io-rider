@@ -1,8 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { ArrowUpRight, Download, Grid2X2, Redo2, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { BrandMark } from "@/app/brand-mark";
+import { ThemeToggle } from "@/app/theme-toggle";
 import { trackRiderEvent } from "./analytics";
 import BacklineEditor from "./backline-editor";
 import PdfExportButton from "./export/pdf-export-button";
@@ -56,7 +59,9 @@ export default function Editor() {
   return (
     <main className="editor" key={editor.activeRiderId}>
       <header className="top">
-        <span className="brand" aria-label="i/o">i/o</span>
+        <Link href="/" className="brand" aria-label="i/o home" title="Back to home">
+          <BrandMark size={34} />
+        </Link>
         <div className="identity">
           <input aria-label="Artist name" key={rider.artist} defaultValue={rider.artist} onBlur={(event) => {
             const artist = event.target.value.trim() || "Untitled artist";
@@ -70,6 +75,7 @@ export default function Editor() {
             if (project !== rider.project) editor.updateRider({ project });
           }} />
         </div>
+        <ThemeToggle />
         <div className="actions">
           <LocalRiders onSwitch={() => { setView("stage"); setTab("inputs"); }} />
           <button title="Undo" aria-label="Undo" disabled={!editor.past.length} onClick={() => travel("undo")}><Undo2 /></button>

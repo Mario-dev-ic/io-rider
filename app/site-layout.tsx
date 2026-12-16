@@ -1,13 +1,13 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { siteDescription, siteTitle, siteUrl } from "./site-metadata";
 import "./globals.css";
 
-export const metadata: Metadata = {
+export const siteMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: siteTitle,
   description: siteDescription,
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: "/",
@@ -20,12 +20,11 @@ export const metadata: Metadata = {
     title: siteTitle,
     description: siteDescription,
   },
-  icons: { icon: "/io.svg" },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export function SiteLayout({ children, locale }: { children: ReactNode; locale: "it" | "en" }) {
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body>
         {children}
         <Analytics />

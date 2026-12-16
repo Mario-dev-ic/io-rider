@@ -1,4 +1,6 @@
 import { ChevronRight, Search } from "lucide-react";
+import Link from "next/link";
+import { bandRiderExamplePath } from "@/app/site-metadata";
 import { trackRiderEvent } from "./analytics";
 import { useState } from "react";
 import { instrumentGroups, instruments, library } from "./library";
@@ -40,5 +42,6 @@ export default function InstrumentLibrary() {
         </details>;
       })}
     </div>
+    <Link href={bandRiderExamplePath} className="rider-example-link">View rider example</Link>
   </aside>;
 }

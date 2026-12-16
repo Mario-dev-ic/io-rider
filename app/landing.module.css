@@ -1,0 +1,100 @@
+.page {
+  min-height: 100dvh;
+  padding-inline: max(clamp(20px, 5vw, 64px), calc((100% - 1120px) / 2));
+  padding-bottom: 48px;
+  background: var(--background);
+  color: var(--text);
+  font-size: 15px;
+}
+
+.header {
+  display: flex;
+  min-height: 74px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand, .headerLink, .headerActions, .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand { font-size: 21px; font-weight: 750; }
+.brand svg > rect { fill: #edd4bc; }
+.headerLink { min-height: 44px; font-weight: 650; }
+.headerLink:hover { text-decoration: underline; }
+.page a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: clamp(24px, 6vw, 76px);
+  padding-block: clamp(36px, 7vw, 90px);
+}
+
+.hero h1 {
+  font-size: clamp(42px, 6vw, 82px);
+  font-weight: 800;
+  line-height: .99;
+  letter-spacing: -.065em;
+}
+
+.hero p {
+  max-width: 39ch;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.55;
+}
+
+.actions { margin-top: 26px; }
+.primary {
+  min-height: 49px;
+  padding: 10px 17px;
+  border-radius: 4px;
+  background: var(--cta);
+  color: white;
+  font-weight: 720;
+}
+.primary:hover { background: var(--cta-hover); }
+
+.preview {
+  --text: #fff0dd;
+  --plot-label: #d3bfae;
+  --plot-grid: #514035;
+  --plot-stage: #342921;
+  --plot-edge: #8c7564;
+  --plot-tile: #50352b;
+  --plot-tile-edge: #c08868;
+  --plot-ink: #ffddbb;
+  margin: 0;
+  padding: clamp(13px, 2.4vw, 25px);
+  border-radius: 6px;
+  background: #271f1a;
+  color: var(--text);
+  box-shadow: 7px 7px 0 var(--preview-shadow);
+}
+
+.preview figcaption { font-size: 14px; font-weight: 650; }
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  padding-block: 27px 32px;
+  border-block: 1px solid var(--line);
+}
+.features svg { color: var(--accent); margin-bottom: 10px; }
+.features h2, .landingNote h2 { font-size: 17px; }
+.features p, .landingNote p { margin-top: 6px; color: var(--muted); line-height: 1.55; }
+.landingNote { max-width: 62ch; margin-top: 30px; }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; }
+  .preview { width: min(100%, 500px); }
+  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

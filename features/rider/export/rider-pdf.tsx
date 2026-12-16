@@ -5,22 +5,25 @@ import { pdfSections, type PdfSection } from "./pdf-sections";
 
 const styles = StyleSheet.create({
   page: { padding: 40, paddingBottom: 55, fontSize: 10, fontFamily: "Helvetica", color: "#111111" },
-  brand: { color: "#444444", fontSize: 9, fontFamily: "Helvetica-Bold", marginBottom: 12 },
-  title: { fontSize: 24, fontFamily: "Helvetica-Bold", marginBottom: 5 },
-  project: { fontSize: 12, color: "#444444", marginBottom: 12 },
-  meta: { color: "#444444", marginBottom: 12 },
-  heading: { fontSize: 13, fontFamily: "Helvetica-Bold", marginTop: 16, marginBottom: 8 },
-  row: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#dddddd" },
-  tableHeading: { borderBottomWidth: 0.8, borderColor: "#555555", fontFamily: "Helvetica-Bold" },
-  cell: { paddingHorizontal: 5, paddingVertical: 6 },
+  title: { fontSize: 23, fontFamily: "Helvetica-Bold", marginBottom: 4 },
+  project: { fontSize: 11, color: "#444444", marginBottom: 8 },
+  meta: { color: "#444444", fontSize: 9, marginBottom: 8 },
+  heading: { fontSize: 11, fontFamily: "Helvetica-Bold", marginTop: 18, marginBottom: 7 },
+  stageHeading: { fontSize: 13, fontFamily: "Helvetica-Bold", marginTop: 16, marginBottom: 8 },
+  row: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#c5c5c5" },
+  tableHeading: { borderTopWidth: 0.7, borderBottomWidth: 0.7, borderColor: "#555555", fontFamily: "Helvetica-Bold" },
+  cell: { paddingHorizontal: 6, paddingVertical: 4 },
   empty: { color: "#444444", paddingVertical: 6 },
   notes: { marginTop: 6, lineHeight: 1.35 },
-  contact: { marginBottom: 8, padding: 12, borderWidth: 0.6, borderColor: "#dddddd" },
-  contactTitle: { fontFamily: "Helvetica-Bold", marginBottom: 6 },
+  contact: { marginTop: 3, marginBottom: 4, paddingVertical: 8, borderTopWidth: 0.5, borderColor: "#c5c5c5" },
+  contactTitle: { fontFamily: "Helvetica-Bold", fontSize: 10, marginBottom: 5 },
   contactFields: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   contactField: { flexGrow: 1, flexBasis: 105 },
   contactLabel: { color: "#444444", fontSize: 8, marginBottom: 2 },
-  footer: { position: "absolute", bottom: 25, left: 40, right: 40, fontSize: 9, color: "#444444" },
+  footer: {
+    position: "absolute", bottom: 25, left: 40, right: 40,
+    flexDirection: "row", justifyContent: "space-between", fontSize: 9, color: "#444444",
+  },
 });
 
 function StageDiagram({ rider, grid }: { rider: Rider; grid: boolean }) {
@@ -86,7 +89,7 @@ function BacklineContent({ rider }: { rider: Rider }) {
   return <>{(["artist", "venue"] as const).map((section) => {
     const entries = rider.backline?.filter((entry) => entry.section === section) ?? [];
     return <View key={section}>
-      <Text style={styles.heading} minPresenceAhead={42}>{backlineSections[section]}</Text>
+      <Text style={styles.heading} minPresenceAhead={42}>{backlineSections[section].toUpperCase()}</Text>
       <PdfRow heading columns={backlineColumns} cells={backlineColumns.map(([label]) => label)} />
       {entries.map((entry) => <PdfRow key={entry.id} columns={backlineColumns}
         cells={[String(entry.quantity), entry.name, entry.specifications]} />)}
@@ -102,12 +105,12 @@ function BacklineContent({ rider }: { rider: Rider }) {
 
 function ChannelContent({ rider }: { rider: Rider }) {
   return <>
-    <Text style={styles.heading} minPresenceAhead={42}>Input list</Text>
+    <Text style={styles.heading} minPresenceAhead={42}>INPUT LIST</Text>
     <PdfRow heading columns={inputColumns} cells={inputColumns.map(([label]) => label)} />
     {rider.inputs.map((input, index) => <PdfRow key={input.id} columns={inputColumns}
       cells={[String(index + 1), input.source, input.micDi, input.stand, input.phantom ? "Yes" : "No", input.notes]} />)}
     {!rider.inputs.length && <Text style={styles.empty}>No inputs listed.</Text>}
-    <Text style={styles.heading} minPresenceAhead={42}>Output list</Text>
+    <Text style={styles.heading} minPresenceAhead={42}>OUTPUT LIST</Text>
     <PdfRow heading columns={outputColumns} cells={outputColumns.map(([label]) => label)} />
     {rider.outputs.map((output) => <PdfRow key={output.id} columns={outputColumns}
       cells={[output.name, outputTypes[output.type], output.notes]} />)}
@@ -126,7 +129,6 @@ function RiderPdf({ rider, grid, date, sections }: {
   return <Document title={`${rider.artist} — ${rider.project} technical rider`} author={rider.artist}>
     {sections.map((section, index) => <Page key={section} size="A4" style={styles.page} wrap={section !== "stage"}>
       {index === 0 ? <>
-        <Text style={styles.brand}>i/o rider</Text>
         <Text style={styles.title}>{rider.artist}</Text>
         <Text style={styles.project}>{rider.project}</Text>
         <Text style={styles.meta}>{date}  ·  Version 1</Text>
@@ -142,13 +144,15 @@ function RiderPdf({ rider, grid, date, sections }: {
       </> : <Text style={styles.project}>{rider.artist} / {rider.project}</Text>}
       {section === "backline" && <BacklineContent rider={rider} />}
       {section === "stage" && <>
-        <Text style={styles.heading}>Stage plot</Text>
+        <Text style={styles.stageHeading}>Stage plot</Text>
         <Text>{rider.stage.width} × {rider.stage.depth} m</Text>
         <StageDiagram rider={rider} grid={grid} />
       </>}
       {section === "channels" && <ChannelContent rider={rider} />}
-      <Text style={styles.footer} fixed render={({ pageNumber, totalPages }) =>
-        `${pageNumber} / ${totalPages}`} />
+      <View style={styles.footer} fixed>
+        <Text>Rider made with i/o rider</Text>
+        <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
+      </View>
     </Page>)}
   </Document>;
 }

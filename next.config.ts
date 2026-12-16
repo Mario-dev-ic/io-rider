@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  redirects() {
+    return [{ source: "/editor-rider-tecnico", destination: "/", permanent: true }];
+  },
   experimental: {
     agentFeedback: true,
   },

@@ -2,10 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Group, Layer, Line, Path, Rect, Stage, Text } from "react-konva";
+import { useDarkTheme } from "@/app/theme-toggle";
 import { library } from "./library";
 import { useEditor } from "./store";
 
+const stageColors = {
+  light: {
+    label: "#625348", background: "#fffaf1", border: "#b47761", grid: "#e9dbcc",
+    ink: "#271f1a", selectedInk: "#952f20", tile: "#f8f2e7", tileBorder: "#cdbba9",
+    selectedTile: "#f6e5d7", selectedBorder: "#b47761",
+  },
+  dark: {
+    label: "#f1e7de", background: "#352a24", border: "#a18a7d", grid: "#5b4a40",
+    ink: "#fffdf9", selectedInk: "#ffc6ae", tile: "#43332b", tileBorder: "#9c897e",
+    selectedTile: "#573d33", selectedBorder: "#d19782",
+  },
+};
+
 export default function StagePlot({ onEditItem }: { onEditItem: () => void }) {
+  const colors = stageColors[useDarkTheme() ? "dark" : "light"];
   const host = useRef<HTMLDivElement>(null);
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number }>();
@@ -59,22 +74,22 @@ export default function StagePlot({ onEditItem }: { onEditItem: () => void }) {
           if (event.target === event.target.getStage()) select();
         }}>
           <Layer>
-            <Text x={x} y={y - 26} width={stageWidth} align="center" text="UPSTAGE" fontSize={10} letterSpacing={2} fill="#95979b" listening={false} />
-            <Text x={x} y={y + stageHeight + 16} width={stageWidth} align="center" text="DOWNSTAGE  /  AUDIENCE" fontSize={10} letterSpacing={2} fill="#95979b" listening={false} />
+            <Text x={x} y={y - 26} width={stageWidth} align="center" text="UPSTAGE" fontSize={10} letterSpacing={2} fill={colors.label} listening={false} />
+            <Text x={x} y={y + stageHeight + 16} width={stageWidth} align="center" text="DOWNSTAGE  /  AUDIENCE" fontSize={10} letterSpacing={2} fill={colors.label} listening={false} />
             <Group x={x} y={y}>
-              <Rect width={stageWidth} height={stageHeight} fill="#222429" stroke="#42454d" strokeWidth={1} listening={false} />
+              <Rect width={stageWidth} height={stageHeight} fill={colors.background} stroke={colors.border} strokeWidth={1} listening={false} />
               {grid && Array.from({ length: Math.ceil(width * 2) - 1 }, (_, index) => {
                 const px = (index + 1) * unit / 2;
-                return <Line key={index} points={[px, 0, px, stageHeight]} stroke="#303239" strokeWidth={1} listening={false} />;
+                return <Line key={index} points={[px, 0, px, stageHeight]} stroke={colors.grid} strokeWidth={1} listening={false} />;
               })}
               {grid && Array.from({ length: Math.ceil(depth * 2) - 1 }, (_, index) => {
                 const py = (index + 1) * unit / 2;
-                return <Line key={index} points={[0, py, stageWidth, py]} stroke="#303239" strokeWidth={1} listening={false} />;
+                return <Line key={index} points={[0, py, stageWidth, py]} stroke={colors.grid} strokeWidth={1} listening={false} />;
               })}
               {rider.items.map((item) => {
                 const active = selected.includes(item.id);
                 const radius = symbolSize * item.scale / 2;
-                const ink = active ? "#acd0ff" : "#e0e2e8";
+                const ink = active ? colors.selectedInk : colors.ink;
                 return (
                   <Group key={item.id} x={item.x * unit} y={item.y * unit} draggable
                     onPointerDown={(event) => {
@@ -103,7 +118,7 @@ export default function StagePlot({ onEditItem }: { onEditItem: () => void }) {
                     }}>
                     <Rect x={-radius} y={-radius} width={radius * 2} height={radius * 2} cornerRadius={6}
                       hitStrokeWidth={narrow ? Math.max(1, 44 - radius * 2) : "auto"}
-                      fill={active ? "#2d415d" : "#292b31"} stroke={active ? "#8fbaef" : "#454750"} strokeWidth={1} />
+                      fill={active ? colors.selectedTile : colors.tile} stroke={active ? colors.selectedBorder : colors.tileBorder} strokeWidth={1} />
                     <Group rotation={item.rotation} scaleX={radius / 35} scaleY={radius / 35} listening={false}>
                       {library[item.instrument].paths.map((path) => (
                         <Path key={path} data={path} x={-32} y={-32} stroke={ink} strokeWidth={1.6} lineJoin="round" />
